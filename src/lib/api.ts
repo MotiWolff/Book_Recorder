@@ -79,6 +79,15 @@ export function useUpdateBook() {
   });
 }
 
+export function useUploadCover() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, image }: { id: number; image: Blob }) =>
+      request<ShelfBook>(`/books/${id}/cover`, { method: "PUT", body: image, headers: { "Content-Type": image.type } }),
+    onSuccess: (b) => qc.setQueryData<ShelfBook[]>(["books"], (old) => old?.map((x) => (x.id === b.id ? b : x))),
+  });
+}
+
 export function useDeleteBook() {
   const qc = useQueryClient();
   return useMutation({

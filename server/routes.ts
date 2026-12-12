@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import { z } from "zod";
 import { pool } from "./db.ts";
 import { fetchDescription, searchBooks } from "./catalog.ts";
@@ -34,6 +34,8 @@ const patchSchema = z
     startedAt: date,
     finishedAt: date,
     pageCount: z.number().int().positive().max(100000).nullable(),
+    // A cover picked from another edition (a web address), or null to remove it.
+    coverUrl: z.url({ protocol: /^https$/ }).max(1000).nullable(),
   })
   .partial();
 
@@ -44,6 +46,7 @@ const COLUMNS: Record<string, string> = {
   startedAt: "started_at",
   finishedAt: "finished_at",
   pageCount: "page_count",
+  coverUrl: "cover_url",
 };
 
 function toBook(r: any): ShelfBook {
@@ -131,7 +134,58 @@ api.patch("/books/:id", async (req, res) => {
     [Number(req.params.id), ...entries.map(([, v]) => v)],
   );
   if (!r.rowCount) return res.status(404).json({ error: "Book not found." });
+  // A new cover address (or none) replaces any photo uploaded earlier.
+  if (parsed.data.coverUrl !== undefined) {
+    await pool.query("DELETE FROM book_covers WHERE book_id = $1", [Number(req.params.id)]);
+  }
   res.json(toBook(r.rows[0]));
+});
+
+// ---- Covers you upload yourself ------------------------------------------
+
+const MAX_COVER_BYTES = 3 * 1024 * 1024;
+
+/** Recognise the image type from its first bytes, so only real images are stored. */
+function imageType(buf: Buffer): string | null {
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+    return "image/png";
+  if (buf.length > 12 && buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP")
+    return "image/webp";
+  return null;
+}
+
+api.put(
+  "/books/:id/cover",
+  express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: MAX_COVER_BYTES }),
+  async (req, res) => {
+    const id = Number(req.params.id);
+    const data = req.body;
+    if (!Buffer.isBuffer(data) || !data.length) return res.status(400).json({ error: "No image received." });
+    const mime = imageType(data);
+    if (!mime) return res.status(400).json({ error: "That file is not a JPEG, PNG or WebP image." });
+    const book = await pool.query("SELECT 1 FROM shelf_books WHERE id = $1", [id]);
+    if (!book.rowCount) return res.status(404).json({ error: "Book not found." });
+    await pool.query(
+      `INSERT INTO book_covers (book_id, mime, data) VALUES ($1, $2, $3)
+       ON CONFLICT (book_id) DO UPDATE SET mime = $2, data = $3, updated_at = now()`,
+      [id, mime, data],
+    );
+    // The version in the address makes phones fetch the new picture instead of a cached one.
+    const r = await pool.query(
+      "UPDATE shelf_books SET cover_url = $2, updated_at = now() WHERE id = $1 RETURNING *",
+      [id, `/api/covers/${id}?v=${Date.now()}`],
+    );
+    res.json(toBook(r.rows[0]));
+  },
+);
+
+api.get("/covers/:id", async (req, res) => {
+  const r = await pool.query("SELECT mime, data FROM book_covers WHERE book_id = $1", [Number(req.params.id)]);
+  if (!r.rowCount) return res.status(404).end();
+  res.set("Content-Type", r.rows[0].mime);
+  res.set("Cache-Control", "private, max-age=31536000, immutable");
+  res.send(r.rows[0].data);
 });
 
 api.delete("/books/:id", async (req, res) => {

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Trash2, X } from "lucide-react";
+import { Camera, Trash2, X } from "lucide-react";
 import { STATUSES, STATUS_LABELS, type BookPatch, type ShelfBook } from "../../shared/types.ts";
 import { useDeleteBook, useUpdateBook } from "../lib/api.ts";
 import { authorLine, daysBetween, statusPatch } from "../lib/books.ts";
 import { Cover } from "./Cover.tsx";
 import { StarRating } from "./StarRating.tsx";
 import { Meta } from "./Meta.tsx";
+import { CoverPicker } from "./CoverPicker.tsx";
 import { OWNER } from "../owner.ts";
 
 export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => void }) {
@@ -13,6 +14,7 @@ export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => 
   const remove = useDeleteBook();
   const [notes, setNotes] = useState(book.notes ?? "");
   const [showAll, setShowAll] = useState(false);
+  const [editCover, setEditCover] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => setNotes(book.notes ?? ""), [book.id, book.notes]);
@@ -82,7 +84,24 @@ export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => 
 
         <div className="px-5 pb-8 pt-3 sm:p-6 sm:pt-8">
           <div className="flex gap-5">
-            <Cover book={book} className="w-28 h-42 shrink-0 rounded-[2px] shadow-[3px_5px_12px_rgb(0_0_0/.3)] text-[12px]" />
+            <div className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setEditCover(!editCover)}
+                className="relative block cursor-pointer"
+                aria-label={book.coverUrl ? "Change cover" : "Add a cover"}
+              >
+                <Cover book={book} className="w-28 h-42 rounded-[2px] shadow-[3px_5px_12px_rgb(0_0_0/.3)]" />
+                <span className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-ink text-paper flex items-center justify-center shadow-md">
+                  <Camera className="w-4 h-4" />
+                </span>
+              </button>
+              {!book.coverUrl && (
+                <button onClick={() => setEditCover(true)} className="block w-28 mt-3 text-xs text-accent font-medium cursor-pointer">
+                  Add a cover
+                </button>
+              )}
+            </div>
             <div className="min-w-0 pt-1">
               <h2 dir="auto" className="font-serif text-2xl font-semibold leading-tight">{book.title}</h2>
               {book.subtitle && <p dir="auto" className="text-muted mt-1 leading-snug">{book.subtitle}</p>}
@@ -94,6 +113,8 @@ export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => 
               {book.isbn && <p className="text-xs text-muted mt-1">ISBN {book.isbn}</p>}
             </div>
           </div>
+
+          {editCover && <CoverPicker book={book} onDone={() => setEditCover(false)} />}
 
           <fieldset className="mt-7">
             <legend className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Shelf</legend>

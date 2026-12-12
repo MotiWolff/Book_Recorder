@@ -41,6 +41,14 @@ CREATE TABLE IF NOT EXISTS shelf_books (
   UNIQUE (source, source_id)
 );
 ALTER TABLE shelf_books ADD COLUMN IF NOT EXISTS publisher TEXT;
+-- Covers you add yourself (photos), stored in the database because the
+-- server's own disk is wiped on every deploy.
+CREATE TABLE IF NOT EXISTS book_covers (
+  book_id    INT PRIMARY KEY REFERENCES shelf_books(id) ON DELETE CASCADE,
+  mime       TEXT NOT NULL,
+  data       BYTEA NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS app_meta (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL

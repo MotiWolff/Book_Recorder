@@ -43,5 +43,5 @@ export type NewBook = SearchResult & {
 };
 
 export type BookPatch = Partial<
-  Pick<ShelfBook, "status" | "rating" | "notes" | "startedAt" | "finishedAt" | "pageCount">
+  Pick<ShelfBook, "status" | "rating" | "notes" | "startedAt" | "finishedAt" | "pageCount" | "coverUrl">
 >;

@@ -22,6 +22,12 @@ async function getJson(url: string): Promise<any> {
   return res.json();
 }
 
+// Google Books needs to know which country's catalogue to search. Israel by
+// default, because it also has the Hebrew editions of Israeli publishers.
+const COUNTRY = process.env.BOOKS_COUNTRY || "IL";
+const googleParams = () =>
+  `&country=${COUNTRY}` + (process.env.GOOGLE_BOOKS_API_KEY ? `&key=${process.env.GOOGLE_BOOKS_API_KEY}` : "");
+
 const pickIsbn = (list: string[] | undefined) =>
   list?.find((i) => i.length === 13) ?? list?.find((i) => i.length === 10) ?? null;
 
@@ -51,9 +57,8 @@ async function searchOpenLibrary(q: string): Promise<SearchResult[]> {
 async function searchGoogle(q: string): Promise<SearchResult[]> {
   const isIsbn = /^\d{9}[\dX]$|^\d{13}$/.test(q.replace(/-/g, ""));
   const query = isIsbn ? `isbn:${q.replace(/-/g, "")}` : q;
-  const key = process.env.GOOGLE_BOOKS_API_KEY ? `&key=${process.env.GOOGLE_BOOKS_API_KEY}` : "";
   const data = await getJson(
-    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=30&printType=books${key}`,
+    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=30&printType=books${googleParams()}`,
   );
   return (data.items ?? []).map((item: any): SearchResult => {
     const v = item.volumeInfo ?? {};
@@ -77,6 +82,9 @@ async function searchGoogle(q: string): Promise<SearchResult[]> {
   });
 }
 
+/** Catalogue titles sometimes carry invisible direction marks and a trailing " /" or " :". */
+const cleanTitle = (t: string) => t.replace(/[\u200e\u200f\u202a-\u202e]/g, "").replace(/[\s/:;,.]+$/, "").trim();
+
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 export async function searchBooks(q: string): Promise<SearchResult[]> {
@@ -94,6 +102,9 @@ export async function searchBooks(q: string): Promise<SearchResult[]> {
     }
     for (const book of r.value) {
       if (!book.title) continue;
+      book.title = cleanTitle(book.title);
+      if (book.subtitle) book.subtitle = cleanTitle(book.subtitle) || null;
+      book.authors = book.authors.map(cleanTitle).filter(Boolean);
       // The same edition can come from both sources: keep the first one.
       const key = book.isbn ?? `${norm(book.title)}|${norm(book.authors[0] ?? "")}|${book.publishedYear ?? ""}`;
       if (seen.has(key)) continue;
@@ -101,8 +112,15 @@ export async function searchBooks(q: string): Promise<SearchResult[]> {
       merged.push(book);
     }
   }
-  // For a Hebrew search, books with Hebrew titles go to the top.
-  if (hebrew) merged.sort((a, b) => Number(HEBREW.test(b.title)) - Number(HEBREW.test(a.title)));
+  // Exact title matches first, then titles that start with the search, then the
+  // rest; within each group, books with Hebrew titles first for a Hebrew search.
+  const nq = norm(q);
+  const rank = (b: SearchResult) => {
+    const t = norm(b.title);
+    const match = t === nq ? 0 : t.startsWith(nq) || nq.startsWith(t) ? 1 : 2;
+    return match * 2 + (hebrew && !HEBREW.test(b.title) ? 1 : 0);
+  };
+  merged.sort((a, b) => rank(a) - rank(b)); // stable: keeps each source's own order within a group
 
   if (!merged.length && errors.length) throw new Error(`Book search is unavailable: ${errors.join("; ")}`);
   return merged.slice(0, 40);
@@ -118,8 +136,9 @@ export async function fetchDescription(source: string, sourceId: string | null):
       return d ?? null;
     }
     if (source === "google") {
-      const key = process.env.GOOGLE_BOOKS_API_KEY ? `?key=${process.env.GOOGLE_BOOKS_API_KEY}` : "";
-      const g = await getJson(`https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(sourceId)}${key}`);
+      const g = await getJson(
+        `https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(sourceId)}?${googleParams().slice(1)}`,
+      );
       const html: string | undefined = g.volumeInfo?.description;
       return html ? html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : null;
     }

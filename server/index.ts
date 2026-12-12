@@ -12,6 +12,13 @@ app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
+// For the uptime monitor that keeps the free Render service awake. It doesn't
+// touch the database, so the database can still sleep and stay free.
+app.get("/api/health", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ ok: true });
+});
+
 app.get("/api/auth/me", (req, res) => {
   res.json({ authenticated: isAuthenticated(req), authRequired });
 });

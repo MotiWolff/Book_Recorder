@@ -30,4 +30,6 @@ To fill a **local** database with sample books, run `npm run seed:demo`.
 
 For a database that stays free, use a free [Neon](https://neon.tech) Postgres and put its connection string in `DATABASE_URL`.
 
+To keep the free Render service from sleeping, point a free uptime monitor (for example UptimeRobot) at `/api/health` every 5 minutes. It doesn't touch the database.
+
 The tables are created automatically when the server starts. Books from version 1 (the old `books` table) are copied onto the "Read" shelf once. The old table is not changed.

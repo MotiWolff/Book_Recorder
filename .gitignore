@@ -127,3 +127,5 @@ ecosystem.config.js
 
 # Debug files
 debug.logcle
+# Local preview screenshots
+preview/

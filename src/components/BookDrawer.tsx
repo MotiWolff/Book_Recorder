@@ -5,6 +5,7 @@ import { useDeleteBook, useUpdateBook } from "../lib/api.ts";
 import { authorLine, daysBetween, statusPatch } from "../lib/books.ts";
 import { Cover } from "./Cover.tsx";
 import { StarRating } from "./StarRating.tsx";
+import { Meta } from "./Meta.tsx";
 import { OWNER } from "../owner.ts";
 
 export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => void }) {
@@ -83,12 +84,13 @@ export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => 
           <div className="flex gap-5">
             <Cover book={book} className="w-28 h-42 shrink-0 rounded-[2px] shadow-[3px_5px_12px_rgb(0_0_0/.3)] text-[12px]" />
             <div className="min-w-0 pt-1">
-              <h2 className="font-serif text-2xl font-semibold leading-tight">{book.title}</h2>
-              {book.subtitle && <p className="text-muted mt-1 leading-snug">{book.subtitle}</p>}
-              <p className="mt-2 font-medium">{authorLine(book.authors)}</p>
-              <p className="text-sm text-muted mt-1">
-                {[book.publishedYear, book.pageCount && `${book.pageCount} pages`].filter(Boolean).join(" · ")}
-              </p>
+              <h2 dir="auto" className="font-serif text-2xl font-semibold leading-tight">{book.title}</h2>
+              {book.subtitle && <p dir="auto" className="text-muted mt-1 leading-snug">{book.subtitle}</p>}
+              <p dir="auto" className="mt-2 font-medium">{authorLine(book.authors)}</p>
+              <Meta
+                className="text-sm text-muted mt-1"
+                parts={[book.publisher, book.publishedYear, book.pageCount && `${book.pageCount} pages`]}
+              />
               {book.isbn && <p className="text-xs text-muted mt-1">ISBN {book.isbn}</p>}
             </div>
           </div>
@@ -162,6 +164,7 @@ export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => 
               onChange={(e) => setNotes(e.target.value)}
               onBlur={() => notes !== (book.notes ?? "") && save({ notes: notes || null })}
               rows={5}
+              dir="auto"
               placeholder="Thoughts, favourite moments, who recommended it…"
               className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 leading-relaxed"
             />
@@ -170,7 +173,7 @@ export function BookDrawer({ book, onClose }: { book: ShelfBook; onClose: () => 
           {book.description && (
             <div className="mt-6">
               <div className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">About the book</div>
-              <p className={`text-sm leading-relaxed whitespace-pre-line ${showAll ? "" : "line-clamp-5"}`}>
+              <p dir="auto" className={`text-sm leading-relaxed whitespace-pre-line ${showAll ? "" : "line-clamp-5"}`}>
                 {book.description}
               </p>
               {book.description.length > 300 && (

@@ -25,6 +25,7 @@ export function Spine({ book, onOpen }: { book: ShelfBook; onOpen: (b: ShelfBook
           <span className="absolute inset-x-0 top-0 h-6" style={{ background: "rgb(0 0 0 / .25)" }} />
         )}
         <span
+          dir="auto"
           className={`spine-title font-serif font-semibold leading-none overflow-hidden whitespace-nowrap text-ellipsis mt-4 ${
             look.style === "label" ? "px-[3px] py-2 rounded-[2px]" : ""
           }`}

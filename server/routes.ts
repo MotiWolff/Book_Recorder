@@ -18,6 +18,7 @@ const newBookSchema = z.object({
   coverUrl: z.url().max(1000).nullable(),
   pageCount: z.number().int().positive().max(100000).nullable(),
   publishedYear: z.number().int().nullable(),
+  publisher: z.string().max(300).nullable().default(null),
   isbn: z.string().max(20).nullable(),
   subjects: z.array(z.string().max(200)).max(20),
   status: z.enum(STATUSES),
@@ -56,6 +57,7 @@ function toBook(r: any): ShelfBook {
     coverUrl: r.cover_url,
     pageCount: r.page_count,
     publishedYear: r.published_year,
+    publisher: r.publisher,
     isbn: r.isbn,
     description: r.description,
     subjects: r.subjects,
@@ -92,8 +94,8 @@ api.post("/books", async (req, res) => {
   const r = await pool.query(
     `INSERT INTO shelf_books
        (source, source_id, title, subtitle, authors, cover_url, page_count, published_year,
-        isbn, description, subjects, status, started_at, finished_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+        isbn, description, subjects, status, started_at, finished_at, publisher)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
      ON CONFLICT (source, source_id) DO NOTHING
      RETURNING *`,
     [
@@ -111,6 +113,7 @@ api.post("/books", async (req, res) => {
       b.status,
       b.startedAt ?? null,
       b.finishedAt ?? null,
+      b.publisher,
     ],
   );
   if (!r.rowCount) return res.status(409).json({ error: "This book is already on your shelf." });

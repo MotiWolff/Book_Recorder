@@ -18,6 +18,7 @@ export interface SearchResult {
   coverUrl: string | null;
   pageCount: number | null;
   publishedYear: number | null;
+  publisher: string | null;
   isbn: string | null;
   subjects: string[];
 }

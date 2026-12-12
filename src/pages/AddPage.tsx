@@ -4,6 +4,7 @@ import { STATUS_LABELS, type SearchResult, type Status } from "../../shared/type
 import { useAddBook, useBooks, useSearch } from "../lib/api.ts";
 import { authorLine, today } from "../lib/books.ts";
 import { Cover } from "../components/Cover.tsx";
+import { Meta } from "../components/Meta.tsx";
 
 const ADD_AS: Status[] = ["want_to_read", "reading", "read"];
 
@@ -29,7 +30,7 @@ export function AddPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <h1 className="font-serif text-3xl sm:text-4xl font-semibold">Add a book</h1>
-      <p className="text-muted mt-2">Search by title, author or ISBN in Open Library's catalogue of millions of books.</p>
+      <p className="text-muted mt-2">Search by title, author or ISBN, in Hebrew or any other language, across Google Books and Open Library.</p>
 
       <label className="relative block mt-6">
         <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
@@ -37,9 +38,10 @@ export function AddPage() {
           type="search"
           enterKeyHint="search"
           autoCorrect="off"
+          dir="auto"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="e.g. The Left Hand of Darkness"
+          placeholder="e.g. כנופיית המפציצים, or The Left Hand of Darkness"
           className="w-full rounded-2xl border border-line bg-paper pl-12 pr-12 py-3.5 sm:py-4 text-lg shadow-sm"
         />
         {search.isFetching && <Loader2 className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-muted" />}
@@ -89,11 +91,15 @@ function ResultRow({ result, existing }: { result: SearchResult; existing?: Stat
     <li className="flex gap-4 py-4">
       <Cover book={result} className="w-16 h-24 shrink-0 rounded-[2px] shadow" />
       <div className="min-w-0 flex-1">
-        <div className="font-serif text-lg font-semibold leading-snug">{result.title}</div>
-        <div className="text-sm">{authorLine(result.authors)}</div>
-        <div className="text-xs text-muted mt-0.5">
-          {[result.publishedYear, result.pageCount && `${result.pageCount} pages`].filter(Boolean).join(" · ")}
+        <div dir="auto" className="font-serif text-lg font-semibold leading-snug">
+          {result.title}
+          {result.subtitle && <span className="font-normal text-muted">: {result.subtitle}</span>}
         </div>
+        <div dir="auto" className="text-sm">{authorLine(result.authors)}</div>
+        <Meta
+          className="text-xs text-muted mt-0.5"
+          parts={[result.publisher, result.publishedYear, result.pageCount && `${result.pageCount} pages`]}
+        />
         {add.isError && <div className="text-sm text-accent mt-1">{add.error.message}</div>}
         <div className="mt-2.5">
           {status ? (
@@ -122,7 +128,7 @@ function ResultRow({ result, existing }: { result: SearchResult; existing?: Stat
 
 function ManualForm({ onDone }: { onDone: () => void }) {
   const add = useAddBook();
-  const [f, setF] = useState({ title: "", authors: "", pages: "", year: "", status: "want_to_read" as Status });
+  const [f, setF] = useState({ title: "", authors: "", publisher: "", pages: "", year: "", status: "want_to_read" as Status });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setF({ ...f, [k]: e.target.value });
   const input = "mt-1 w-full rounded-lg border border-line bg-paper px-3 py-2";
@@ -142,6 +148,7 @@ function ManualForm({ onDone }: { onDone: () => void }) {
             coverUrl: null,
             pageCount: Number(f.pages) || null,
             publishedYear: Number(f.year) || null,
+            publisher: f.publisher.trim() || null,
             isbn: null,
             subjects: [],
             status: f.status,
@@ -152,8 +159,9 @@ function ManualForm({ onDone }: { onDone: () => void }) {
         );
       }}
     >
-      <label className="sm:col-span-2">Title<input required value={f.title} onChange={set("title")} className={input} /></label>
-      <label className="sm:col-span-2">Author(s), separated by commas<input value={f.authors} onChange={set("authors")} className={input} /></label>
+      <label className="sm:col-span-2">Title<input required dir="auto" value={f.title} onChange={set("title")} className={input} /></label>
+      <label className="sm:col-span-2">Author(s), separated by commas<input dir="auto" value={f.authors} onChange={set("authors")} className={input} /></label>
+      <label className="sm:col-span-2">Publisher<input dir="auto" value={f.publisher} onChange={set("publisher")} className={input} /></label>
       <label>Pages<input type="number" min={1} value={f.pages} onChange={set("pages")} className={input} /></label>
       <label>Year published<input type="number" value={f.year} onChange={set("year")} className={input} /></label>
       <label>Shelf

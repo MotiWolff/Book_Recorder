@@ -29,10 +29,10 @@ export function Cover({ book, className = "" }: Props) {
     >
       <div className="h-full flex flex-col justify-between p-[9cqw] text-center">
       <div className="h-px opacity-50" style={{ background: look.fg }} />
-      <div className="w-full font-serif font-semibold leading-tight line-clamp-5 [overflow-wrap:break-word] text-[11.5cqw]">
+      <div dir="auto" className="w-full font-serif font-semibold leading-tight line-clamp-5 [overflow-wrap:break-word] text-[11.5cqw]">
         {book.title}
       </div>
-      <div className="w-full text-[8cqw] opacity-80 line-clamp-2">{authorLine(book.authors)}</div>
+      <div dir="auto" className="w-full text-[8cqw] opacity-80 line-clamp-2">{authorLine(book.authors)}</div>
       </div>
     </div>
   );

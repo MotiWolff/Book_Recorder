@@ -103,7 +103,7 @@ export function StatsPage() {
               {s.topAuthors.map(([name, n]) => (
                 <li key={name}>
                   <div className="flex justify-between text-sm mb-1">
-                    <span>{name}</span>
+                    <span dir="auto">{name}</span>
                     <span className="tabular-nums text-muted">{n} book{n === 1 ? "" : "s"}</span>
                   </div>
                   <div className="h-2 rounded-full bg-line/60">
@@ -202,7 +202,7 @@ function Highlight({ label, book, detail }: { label: string; book?: ShelfBook; d
       <dd>
         {book ? (
           <>
-            <span className="font-serif font-semibold">{book.title}</span>{" "}
+            <span dir="auto" className="font-serif font-semibold">{book.title}</span>{" "}
             <span className="text-muted">by {authorLine(book.authors)} · {detail}</span>
           </>
         ) : (

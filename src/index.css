@@ -1,10 +1,13 @@
 @import "tailwindcss";
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/inter";
+/* Hebrew: only downloaded when Hebrew text is on screen */
+@import "@fontsource-variable/frank-ruhl-libre";
+@import "@fontsource-variable/assistant";
 
 @theme {
-  --font-serif: "Fraunces Variable", Georgia, serif;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", "Frank Ruhl Libre Variable", Georgia, serif;
+  --font-sans: "Inter Variable", "Assistant Variable", system-ui, sans-serif;
   --color-wall: #efe6d8;
   --color-paper: #fbf7f0;
   --color-ink: #2b1d14;

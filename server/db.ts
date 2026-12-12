@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS shelf_books (
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (source, source_id)
 );
+ALTER TABLE shelf_books ADD COLUMN IF NOT EXISTS publisher TEXT;
 CREATE TABLE IF NOT EXISTS app_meta (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL

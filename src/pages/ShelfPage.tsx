@@ -85,6 +85,7 @@ export function ShelfPage() {
             onChange={(e) => setFilter(e.target.value)}
             type="search"
             enterKeyHint="search"
+            dir="auto"
             placeholder="Find on your shelves"
             className="rounded-full border border-line bg-paper pl-9 pr-4 py-2.5 w-full sm:w-64"
           />

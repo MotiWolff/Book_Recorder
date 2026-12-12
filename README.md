@@ -24,8 +24,10 @@ To fill a **local** database with sample books, run `npm run seed:demo`.
 
 | Setting | Value |
 |---|---|
-| Build command | `npm install --include=dev && npm run build` |
+| Build command | `npm install` (on Render, `npm install` also builds the app) |
 | Start command | `npm start` |
 | Environment | `DATABASE_URL`, `APP_PASSWORD`, `NODE_ENV=production`, `NODE_VERSION=22`; optionally `SESSION_SECRET` and `GOOGLE_BOOKS_API_KEY` |
+
+For a database that stays free, use a free [Neon](https://neon.tech) Postgres and put its connection string in `DATABASE_URL`.
 
 The tables are created automatically when the server starts. Books from version 1 (the old `books` table) are copied onto the "Read" shelf once. The old table is not changed.

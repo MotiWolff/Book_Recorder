@@ -34,7 +34,7 @@ export function isAuthenticated(req: Request): boolean {
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (isAuthenticated(req)) return next();
-  res.status(401).json({ error: "Please log in." });
+  res.status(401).json({ error: "צריך להתחבר." });
 }
 
 // A small in-memory brake on password guessing: 10 tries per 15 minutes per IP.
@@ -47,13 +47,13 @@ export function login(req: Request, res: Response) {
   const a = attempts.get(ip);
   const entry = a && now - a.since < WINDOW_MS ? a : { count: 0, since: now };
   if (entry.count >= 10) {
-    return res.status(429).json({ error: "Too many attempts. Try again in a few minutes." });
+    return res.status(429).json({ error: "יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות." });
   }
   const given = typeof req.body?.password === "string" ? req.body.password : "";
   if (!authRequired || !sameHash(given, password)) {
     entry.count++;
     attempts.set(ip, entry);
-    return res.status(401).json({ error: "Wrong password." });
+    return res.status(401).json({ error: "סיסמה שגויה." });
   }
   attempts.delete(ip);
   const issued = String(now);

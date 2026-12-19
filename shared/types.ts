@@ -2,10 +2,10 @@ export const STATUSES = ["want_to_read", "reading", "read", "dnf"] as const;
 export type Status = (typeof STATUSES)[number];
 
 export const STATUS_LABELS: Record<Status, string> = {
-  want_to_read: "To read",
-  reading: "Reading",
-  read: "Read",
-  dnf: "Did not finish",
+  want_to_read: "לקריאה",
+  reading: "בקריאה",
+  read: "נקרא",
+  dnf: "נזנח",
 };
 
 /** A book as returned by the worldwide-database search. */

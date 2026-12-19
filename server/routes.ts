@@ -119,7 +119,7 @@ api.post("/books", async (req, res) => {
       b.publisher,
     ],
   );
-  if (!r.rowCount) return res.status(409).json({ error: "This book is already on your shelf." });
+  if (!r.rowCount) return res.status(409).json({ error: "הספר הזה כבר על המדף." });
   res.status(201).json(toBook(r.rows[0]));
 });
 
@@ -133,7 +133,7 @@ api.patch("/books/:id", async (req, res) => {
     `UPDATE shelf_books SET ${sets.join(", ")}, updated_at = now() WHERE id = $1 RETURNING *`,
     [Number(req.params.id), ...entries.map(([, v]) => v)],
   );
-  if (!r.rowCount) return res.status(404).json({ error: "Book not found." });
+  if (!r.rowCount) return res.status(404).json({ error: "הספר לא נמצא." });
   // A new cover address (or none) replaces any photo uploaded earlier.
   if (parsed.data.coverUrl !== undefined) {
     await pool.query("DELETE FROM book_covers WHERE book_id = $1", [Number(req.params.id)]);
@@ -161,11 +161,11 @@ api.put(
   async (req, res) => {
     const id = Number(req.params.id);
     const data = req.body;
-    if (!Buffer.isBuffer(data) || !data.length) return res.status(400).json({ error: "No image received." });
+    if (!Buffer.isBuffer(data) || !data.length) return res.status(400).json({ error: "לא התקבלה תמונה." });
     const mime = imageType(data);
-    if (!mime) return res.status(400).json({ error: "That file is not a JPEG, PNG or WebP image." });
+    if (!mime) return res.status(400).json({ error: "הקובץ אינו תמונת JPEG, PNG או WebP." });
     const book = await pool.query("SELECT 1 FROM shelf_books WHERE id = $1", [id]);
-    if (!book.rowCount) return res.status(404).json({ error: "Book not found." });
+    if (!book.rowCount) return res.status(404).json({ error: "הספר לא נמצא." });
     await pool.query(
       `INSERT INTO book_covers (book_id, mime, data) VALUES ($1, $2, $3)
        ON CONFLICT (book_id) DO UPDATE SET mime = $2, data = $3, updated_at = now()`,
@@ -190,6 +190,6 @@ api.get("/covers/:id", async (req, res) => {
 
 api.delete("/books/:id", async (req, res) => {
   const r = await pool.query("DELETE FROM shelf_books WHERE id = $1", [Number(req.params.id)]);
-  if (!r.rowCount) return res.status(404).json({ error: "Book not found." });
+  if (!r.rowCount) return res.status(404).json({ error: "הספר לא נמצא." });
   res.status(204).end();
 });

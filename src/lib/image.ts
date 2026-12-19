@@ -10,7 +10,7 @@ export async function shrinkImage(file: File, maxHeight = 900): Promise<Blob> {
     const img = new Image();
     img.src = url;
     await img.decode().catch(() => {
-      throw new Error("Could not read that photo.");
+      throw new Error("לא הצלחתי לקרוא את התמונה.");
     });
     const scale = Math.min(1, maxHeight / img.naturalHeight);
     const canvas = document.createElement("canvas");
@@ -18,7 +18,7 @@ export async function shrinkImage(file: File, maxHeight = 900): Promise<Blob> {
     canvas.height = Math.round(img.naturalHeight * scale);
     canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
     return await new Promise((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not read that photo."))), "image/jpeg", 0.85),
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("לא הצלחתי לקרוא את התמונה."))), "image/jpeg", 0.85),
     );
   } finally {
     URL.revokeObjectURL(url);

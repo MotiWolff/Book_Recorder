@@ -122,7 +122,7 @@ export async function searchBooks(q: string): Promise<SearchResult[]> {
   };
   merged.sort((a, b) => rank(a) - rank(b)); // stable: keeps each source's own order within a group
 
-  if (!merged.length && errors.length) throw new Error(`Book search is unavailable: ${errors.join("; ")}`);
+  if (!merged.length && errors.length) throw new Error(`החיפוש לא זמין כרגע (${errors.join("; ")})`);
   return merged.slice(0, 40);
 }
 

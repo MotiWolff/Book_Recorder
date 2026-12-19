@@ -1,19 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#fbf7f0" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)" />
     <!-- Home Screen app on iPhone: full screen, own icon and name -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Moti's Books" />
+    <meta name="apple-mobile-web-app-title" content="הספרייה" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Moti's Books</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='5' y='4' width='6' height='24' rx='1' fill='%238c2f2f'/><rect x='12' y='7' width='5' height='21' rx='1' fill='%23284b63'/><rect x='18' y='5' width='7' height='23' rx='1' transform='rotate(8 21 16)' fill='%23c99a3d'/></svg>" />
+    <title>הספרייה של מוטי</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g stroke='%23161616' stroke-width='1.5'><rect x='5' y='5' width='6' height='23' rx='1' fill='%238fcfdc'/><rect x='12' y='8' width='5' height='20' rx='1' fill='%23efa8b8'/><rect x='18' y='6' width='7' height='22' rx='1' transform='rotate(8 21 16)' fill='%23ffe45c'/></g></svg>" />
+    <script>
+      // Pick the saved light/dark theme before the page paints.
+      try {
+        var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

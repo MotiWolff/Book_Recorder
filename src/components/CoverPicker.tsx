@@ -20,18 +20,18 @@ export function CoverPicker({ book, onDone }: { book: ShelfBook; onDone: () => v
       const image = await shrinkImage(file);
       upload.mutate({ id: book.id, image }, { onSuccess: onDone, onError: (e) => setError(e.message) });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not read that photo.");
+      setError(e instanceof Error ? e.message : "לא הצלחתי לקרוא את התמונה.");
     }
   };
 
   const button =
-    "w-full min-h-12 flex items-center gap-3 px-4 rounded-xl border border-line bg-white text-left hover:bg-line/30 disabled:opacity-50 cursor-pointer";
+    "w-full min-h-12 flex items-center gap-3 px-4 rounded-xl border-2 border-ink bg-paper text-start hover:bg-soft disabled:opacity-50 cursor-pointer";
 
   return (
-    <div className="mt-4 rounded-2xl bg-wall/70 border border-line p-3">
+    <div className="mt-4 rounded-2xl bg-soft border-2 border-ink p-3">
       <div className="flex items-center justify-between mb-2 px-1">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted">Cover</span>
-        <button onClick={onDone} className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full hover:bg-line/60 cursor-pointer" aria-label="Close cover options">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted">כריכה</span>
+        <button onClick={onDone} className="w-9 h-9 -ml-1 flex items-center justify-center rounded-full hover:bg-paper cursor-pointer" aria-label="סגירת אפשרויות הכריכה">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -49,15 +49,15 @@ export function CoverPicker({ book, onDone }: { book: ShelfBook; onDone: () => v
         <button className={button} disabled={busy} onClick={() => fileInput.current?.click()}>
           {upload.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
           <span>
-            <span className="block font-medium">Take or choose a photo</span>
-            <span className="block text-xs text-muted">Photograph the cover, or pick one from your photos</span>
+            <span className="block font-medium">צילום או בחירת תמונה</span>
+            <span className="block text-xs text-muted">לצלם את הכריכה או לבחור מהתמונות</span>
           </span>
         </button>
         <button className={button} disabled={busy} onClick={() => setShowEditions(!showEditions)}>
           <Search className="w-5 h-5" />
           <span>
-            <span className="block font-medium">Find a cover online</span>
-            <span className="block text-xs text-muted">From other editions in Google Books and Open Library</span>
+            <span className="block font-medium">חיפוש כריכה ברשת</span>
+            <span className="block text-xs text-muted">ממהדורות אחרות ב-Google Books וב-Open Library</span>
           </span>
         </button>
         {showEditions && (
@@ -73,11 +73,11 @@ export function CoverPicker({ book, onDone }: { book: ShelfBook; onDone: () => v
             onClick={() => update.mutate({ id: book.id, patch: { coverUrl: null } }, { onSuccess: onDone })}
           >
             <ImageOff className="w-5 h-5" />
-            <span className="font-medium">Remove the cover</span>
+            <span className="font-medium">הסרת הכריכה</span>
           </button>
         )}
       </div>
-      {(error || update.error) && <p className="text-sm text-accent mt-2 px-1">{error ?? update.error?.message}</p>}
+      {(error || update.error) && <p className="text-sm text-pink mt-2 px-1">{error ?? update.error?.message}</p>}
     </div>
   );
 }
@@ -89,14 +89,14 @@ function EditionCovers({ book, onPick }: { book: ShelfBook; onPick: (url: string
     return (search.data ?? []).filter((r) => r.coverUrl && r.coverUrl !== book.coverUrl && !seen.has(r.coverUrl) && seen.add(r.coverUrl)).slice(0, 12);
   }, [search.data, book.coverUrl]);
 
-  if (search.isFetching) return <p className="text-sm text-muted px-1 py-3 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Looking for covers…</p>;
-  if (search.isError) return <p className="text-sm text-accent px-1 py-3">{search.error.message}</p>;
-  if (!covers.length) return <p className="text-sm text-muted px-1 py-3">No covers found online for this title. Try a photo instead.</p>;
+  if (search.isFetching) return <p className="text-sm text-muted px-1 py-3 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> מחפש כריכות…</p>;
+  if (search.isError) return <p className="text-sm text-pink px-1 py-3">{search.error.message}</p>;
+  if (!covers.length) return <p className="text-sm text-muted px-1 py-3">לא נמצאו כריכות לספר הזה. אפשר לצלם במקום.</p>;
   return (
     <div className="grid grid-cols-3 gap-3 py-2 px-1">
       {covers.map((r) => (
-        <button key={r.coverUrl} onClick={() => onPick(r.coverUrl!)} className="text-left cursor-pointer group" aria-label={`Use the cover of the ${r.publishedYear ?? ""} edition`}>
-          <img src={r.coverUrl!} alt="" loading="lazy" className="w-full aspect-[2/3] object-cover rounded-[2px] shadow group-hover:ring-2 group-hover:ring-accent" />
+        <button key={r.coverUrl} onClick={() => onPick(r.coverUrl!)} className="text-start cursor-pointer group" aria-label={`הכריכה של מהדורת ${r.publishedYear ?? ""}`}>
+          <img src={r.coverUrl!} alt="" loading="lazy" className="w-full aspect-[2/3] object-cover border-2 border-[#161616] group-hover:ring-4 group-hover:ring-hi" />
           <span dir="auto" className="block text-[11px] text-muted mt-1 truncate">{[r.publishedYear, r.publisher].filter(Boolean).join(" · ") || r.title}</span>
         </button>
       ))}

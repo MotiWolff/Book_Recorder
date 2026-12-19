@@ -6,15 +6,15 @@ export function StarRating({ value, onChange }: { value: number | null; onChange
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? value ?? 0;
   return (
-    <div className="flex items-center gap-1" onMouseLeave={() => setHover(null)}>
+    <div className="flex items-center gap-1" dir="ltr" onMouseLeave={() => setHover(null)}>
       <div className="flex" role="radiogroup" aria-label="Rating">
         {[1, 2, 3, 4, 5].map((n) => {
           const fill = shown >= n ? 1 : shown >= n - 0.5 ? 0.5 : 0;
           return (
             <span key={n} className="relative w-7 h-7">
-              <Star className="absolute inset-0 w-7 h-7 text-line" fill="currentColor" strokeWidth={0} />
+              <Star className="absolute inset-0 w-7 h-7 text-ink" fill="none" strokeWidth={1.5} />
               <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-                <Star className="w-7 h-7 text-[#c99a3d]" fill="currentColor" strokeWidth={0} />
+                <Star className="w-7 h-7 text-[#161616] fill-hi" strokeWidth={1.5} />
               </span>
               {[n - 0.5, n].map((v, i) => (
                 <button
@@ -22,7 +22,7 @@ export function StarRating({ value, onChange }: { value: number | null; onChange
                   type="button"
                   role="radio"
                   aria-checked={value === v}
-                  aria-label={`${v} star${v === 1 ? "" : "s"}`}
+                  aria-label={`${v} כוכבים`}
                   className={`absolute top-0 h-full w-1/2 cursor-pointer ${i ? "right-0" : "left-0"}`}
                   onMouseEnter={() => setHover(v)}
                   onFocus={() => setHover(v)}

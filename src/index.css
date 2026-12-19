@@ -1,99 +1,110 @@
 @import "tailwindcss";
-@import "@fontsource-variable/fraunces";
-@import "@fontsource-variable/inter";
-/* Hebrew: only downloaded when Hebrew text is on screen */
-@import "@fontsource-variable/frank-ruhl-libre";
-@import "@fontsource-variable/assistant";
+@import "@fontsource-variable/rubik";
+@import "@fontsource/gveret-levin";
 
-@theme {
-  --font-serif: "Fraunces Variable", "Frank Ruhl Libre Variable", Georgia, serif;
-  --font-sans: "Inter Variable", "Assistant Variable", system-ui, sans-serif;
-  --color-wall: #efe6d8;
-  --color-paper: #fbf7f0;
-  --color-ink: #2b1d14;
-  --color-muted: #6f5d4e;
-  --color-line: #ddcfbb;
-  --color-accent: #9c3d2e;
-  --color-accent-dark: #7d2f23;
-  --color-wood: #6b4227;
-  --color-wood-dark: #3b2416;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light and dark colours live in variables, so the theme toggle only swaps these. */
+:root {
+  --bg: #ffffff;
+  --fg: #161616;
+  --muted-c: #4f4f4f;
+  --soft: #f2f2f2;
+  --card-c: #fdf3d9;
+  --card-fg: #161616;
+}
+[data-theme="dark"] {
+  --bg: #161616;
+  --fg: #f4f1ea;
+  --muted-c: #b4ada3;
+  --soft: #242424;
+  --card-c: #2a261d;
+  --card-fg: #f4f1ea;
+}
+
+@theme inline {
+  --font-sans: "Rubik Variable", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
+  --font-hand: "Gveret Levin", "Rubik Variable", cursive;
+  --color-paper: var(--bg);
+  --color-ink: var(--fg);
+  --color-muted: var(--muted-c);
+  --color-soft: var(--soft);
+  --color-card: var(--card-c);
+  --color-card-ink: var(--card-fg);
+  --color-hi: #ffe45c;
+  --color-pink: #c8175d;
+  --color-stamp: #5b56a6;
 }
 
 html {
-  background: var(--color-wall);
-  color: var(--color-ink);
+  background: var(--bg);
+  color: var(--fg);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
 body { font-family: var(--font-sans); min-height: 100dvh; }
+[data-theme="dark"] .text-pink { color: #ff6fa3; }
+[data-theme="dark"] .text-stamp { color: #a9a4f0; }
 
 /* iPhone Safari zooms into any field with text under 16px: keep them at 16px. */
 @media (max-width: 639px) {
   input, select, textarea { font-size: 16px !important; }
 }
 
-/* A wall with a faint plaster texture */
-.wall {
-  background-color: var(--color-wall);
-  background-image:
-    radial-gradient(circle at 20% 10%, rgb(255 255 255 / .55), transparent 40%),
-    radial-gradient(circle at 80% 0%, rgb(255 240 215 / .5), transparent 35%);
+/* A yellow highlighter stroke behind a word */
+.hl {
+  background: linear-gradient(180deg, transparent 52%, var(--color-hi) 52%, var(--color-hi) 92%, transparent 92%);
+  padding-inline: .15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
+[data-theme="dark"] .hl { color: var(--fg); background: linear-gradient(180deg, transparent 52%, #8a7414 52%, #8a7414 92%, transparent 92%); }
 
-/* The bookcase: dark back panel framed in wood */
-.bookcase {
-  --row: 200px;   /* space for books on one shelf */
-  --plank: 18px;
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / .35), transparent 6%, transparent 94%, rgb(0 0 0 / .35)),
-    linear-gradient(180deg, #2c1a10, #23140c);
-  border: 10px solid var(--color-wood);
-  border-image: linear-gradient(180deg, #8a5a36, #5e391f) 1;
-  box-shadow: 0 20px 40px -18px rgb(43 29 20 / .6), inset 0 0 40px rgb(0 0 0 / .6);
+/* Outlined "sticker" look: black outline, offset shadow */
+.outlined { border: 2px solid var(--fg); }
+.pop { box-shadow: 0 3px 0 var(--fg); }
+
+/* ---- The shelf ---- */
+.shelf-line { border-bottom: 3px solid var(--fg); box-shadow: 0 10px 0 var(--soft); }
+/* Hebrew spines read top to bottom */
+.spine-title { writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); }
+.spine { transition: transform .18s ease; border: 2px solid #161616; }
+.spine:focus-visible, .spine:active { transform: translateY(-8px) rotate(var(--tilt, 0deg)); }
+@media (hover: hover) { .spine:hover { transform: translateY(-8px) rotate(var(--tilt, 0deg)); } }
+.spine:focus-visible { outline: 3px solid var(--color-hi); outline-offset: 2px; }
+
+/* ---- Book cards ---- */
+.tape {
+  position: absolute; top: -10px; left: 50%; width: 64px; height: 20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(255 228 92 / .65);
+  box-shadow: 0 1px 1px rgb(0 0 0 / .08);
 }
-
-/* Every wrapped line of books gets its own plank */
-@media (min-width: 640px) { .bookcase { border-width: 14px; } }
-
-.shelf-rows {
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0 var(--row),
-    #a26c41 var(--row) calc(var(--row) + 2px),
-    #7a4b2b calc(var(--row) + 2px) calc(var(--row) + var(--plank) - 4px),
-    #4a2c18 calc(var(--row) + var(--plank) - 4px) calc(var(--row) + var(--plank)),
-    rgb(0 0 0 / .45) calc(var(--row) + var(--plank)) calc(var(--row) + var(--plank) + 8px),
-    transparent calc(var(--row) + var(--plank) + 8px) calc(var(--row) + var(--plank))
-  );
-  background-size: 100% calc(var(--row) + var(--plank));
+.ribbon {
+  position: absolute; bottom: -18px; width: 18px; height: 28px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  border-inline: 2px solid #161616;
 }
+.flip { perspective: 1400px; }
+.flip-inner { display: grid; transition: transform .6s cubic-bezier(.3,.8,.3,1); transform-style: preserve-3d; }
+.flip-inner > * { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-inner > .back { transform: rotateY(180deg); }
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
 
-.spine-title { writing-mode: vertical-rl; text-orientation: mixed; }
-
-.spine {
-  transition: transform .18s ease, box-shadow .18s ease;
-  box-shadow:
-    inset 3px 0 4px rgb(255 255 255 / .18),
-    inset -4px 0 6px rgb(0 0 0 / .35),
-    1px 0 0 rgb(0 0 0 / .5);
-}
-.spine:focus-visible, .spine:active { transform: translateY(-10px); }
-@media (hover: hover) { .spine:hover { transform: translateY(-10px); } }
-.spine:focus-visible { outline: 2px solid #f3d9a4; outline-offset: 2px; }
-
-.face-out { transition: transform .18s ease; }
-.face-out:focus-visible, .face-out:active { transform: translateY(-6px) rotate(-1deg); }
-@media (hover: hover) { .face-out:hover { transform: translateY(-6px) rotate(-1deg); } }
+.stamp { mix-blend-mode: multiply; }
+[data-theme="dark"] .stamp { mix-blend-mode: normal; }
 
 /* The book sheet slides up from the bottom on iPhone, in from the side on wider screens */
 @keyframes sheet-up { from { transform: translateY(100%); } }
-@keyframes sheet-in { from { transform: translateX(100%); } }
+@keyframes sheet-in { from { transform: translateX(-100%); } }
 @keyframes fade-in { from { opacity: 0; } }
 .sheet { animation: sheet-up .32s cubic-bezier(.2,.9,.3,1); }
 @media (min-width: 640px) { .sheet { animation-name: sheet-in; } }
 .backdrop { animation: fade-in .25s ease; }
 
 @media (prefers-reduced-motion: reduce) {
-  .spine, .face-out { transition: none; }
+  .spine, .flip-inner { transition: none; }
   .sheet, .backdrop { animation: none; }
+  html { scroll-behavior: auto; }
 }
+html { scroll-behavior: smooth; }

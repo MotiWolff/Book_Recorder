@@ -36,7 +36,7 @@ if (fs.existsSync(clientDir)) {
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);
-  res.status(500).json({ error: "Something went wrong on the server." });
+  res.status(500).json({ error: "משהו השתבש בשרת." });
 });
 
 const port = Number(process.env.PORT) || 3001;
